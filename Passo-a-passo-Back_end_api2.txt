@@ -240,8 +240,74 @@ Alterar o style.css
     gap: 10px;
 }
 
+===========================================================================
+Consulta - Dólar - 20/10/2010
+===========================================================================
+
+
+
+Adicionar o botão abaixo no arquivo index.html
+==============================================
+
+*** observação --- Adicione o botão logo abaixo dos botões do Clim.a
+
+<button onclick="consultarDolar('BRL','USD')">Consultar cotação do Dólar</button>
+        <div id="cotacao"></div>
 
 
 
 
 
+
+Adicionar a função abaixo no arquivo script.js
+==============================================
+
+// ==========================================
+// Consulta o Dólar do dia
+// ==========================================
+async function consultarDolar(origem, destino) {
+
+    const parMoedas = `${origem}-${destino}`;
+
+    const url = `https://economia.awesomeapi.com.br/json/last/${parMoedas}`;
+
+    const elementoCotacao = document.getElementById("cotacao");
+
+    elementoCotacao.textContent = "Consultando cotação...";
+
+    try {
+        const resposta = await fetch(url);
+
+        if (!resposta.ok) {
+            throw new Error(`Erro HTTP: ${resposta.status}`);
+        }
+
+        const dados = await resposta.json();
+
+        // Exemplo: USD + BRL = USDBRL
+        const chave = `${origem}${destino}`;
+        const cotacao = dados[chave];
+
+        if (!cotacao) {
+            throw new Error("Cotação não encontrada.");
+        }
+
+        const nome = cotacao.name;
+        const compra = Number(cotacao.bid);
+        const venda = Number(cotacao.ask);
+        const variacao = cotacao.pctChange;
+        const atualizacao = cotacao.create_date;
+
+        elementoCotacao.innerHTML = `
+            <h2>${nome}</h2>
+            <p>Compra: R$ ${compra.toFixed(4)}</p>
+            <p>Venda: R$ ${venda.toFixed(4)}</p>
+            <p>Variação: ${variacao}%</p>
+            <p>Atualização: ${atualizacao}</p>
+        `;
+
+    } catch (erro) {
+        console.error("Erro na consulta do dólar:", erro);
+        elementoCotacao.textContent = "Não foi possível consultar a cotação do dólar.";
+    }
+}
