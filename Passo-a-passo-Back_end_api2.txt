@@ -251,7 +251,7 @@ Adicionar o botão abaixo no arquivo index.html
 
 *** observação --- Adicione o botão logo abaixo dos botões do Clim.a
 
-<button onclick="consultarDolar('BRL','USD')">Consultar cotação do Dólar</button>
+<button onclick="consultarDolar('USD','BRL')">Consultar cotação do Dólar</button>
         <div id="cotacao"></div>
 
 
