@@ -93,7 +93,7 @@ conexao.connect((erro) => {
 
     if (erro) {
 
-        console.error("Erro ao conectar ao banco:",erro);
+        console.error("Erro ao conectar ao banco:", erro);
         return;
     }
 
@@ -297,7 +297,7 @@ app.post("/api/login", (req, res) => {
             // RECUPERA O USUÁRIO
             // ------------------------------------------
 
-            const usuarioBanco =resultados[0];
+            const usuarioBanco = resultados[0];
 
 
             // ------------------------------------------
@@ -310,7 +310,7 @@ app.post("/api/login", (req, res) => {
 
                 return res.status(403).json({
 
-                    erro:"Usuário desativado."
+                    erro: "Usuário desativado."
 
                 });
 
@@ -339,7 +339,7 @@ app.post("/api/login", (req, res) => {
 
                 return res.status(401).json({
 
-                    erro:"Usuário ou senha inválidos."
+                    erro: "Usuário ou senha inválidos."
 
                 });
 
@@ -352,11 +352,11 @@ app.post("/api/login", (req, res) => {
 
             req.session.usuario = {
 
-                id:usuarioBanco.id,
+                id: usuarioBanco.id,
 
-                usuario:usuarioBanco.usuario,
+                usuario: usuarioBanco.usuario,
 
-                nome:usuarioBanco.nome
+                nome: usuarioBanco.nome
 
             };
 
@@ -372,11 +372,11 @@ app.post("/api/login", (req, res) => {
 
                 usuario: {
 
-                    id:usuarioBanco.id,
+                    id: usuarioBanco.id,
 
-                    usuario:usuarioBanco.usuario,
+                    usuario: usuarioBanco.usuario,
 
-                    nome:usuarioBanco.nome
+                    nome: usuarioBanco.nome
 
                 }
 
@@ -436,11 +436,11 @@ app.post(
 
                 if (erro) {
 
-                    console.error("Erro ao sair:",erro);
+                    console.error("Erro ao sair:", erro);
 
                     return res.status(500).json({
 
-                        erro:"Erro ao encerrar sessão."
+                        erro: "Erro ao encerrar sessão."
 
                     });
 
@@ -449,7 +449,7 @@ app.post(
 
                 res.json({
 
-                    mensagem:"Logout realizado com sucesso."
+                    mensagem: "Logout realizado com sucesso."
 
                 });
 
@@ -503,7 +503,7 @@ app.post(
 
             return res.status(400).json({
 
-                erro:"O nome é obrigatório."
+                erro: "O nome é obrigatório."
 
             });
 
@@ -526,7 +526,7 @@ app.post(
 
             return res.status(400).json({
 
-                erro:"A idade deve ser igual ou superior a 18 anos."
+                erro: "A idade deve ser igual ou superior a 18 anos."
 
             });
 
@@ -544,7 +544,7 @@ app.post(
 
             return res.status(400).json({
 
-                erro:"A cidade é obrigatória."
+                erro: "A cidade é obrigatória."
 
             });
 
@@ -554,22 +554,38 @@ app.post(
         // ----------------------------------------------
         // VALIDAÇÃO DO CÓDIGO DA CIDADE
         // ----------------------------------------------
-
-        if (!codigo_cidade) {
-
-            return res.status(400).json({
-
-                erro:"O código da cidade é obrigatório."
-
-            });
-
-        }
-
+        /*
+                if (!codigo_cidade) {
+        
+                    return res.status(400).json({
+        
+                        erro:"O código da cidade é obrigatório."
+        
+                    });
+        
+                }
+        */
 
         // ----------------------------------------------
         // REGRA DE NEGÓCIO DO STATUS
         // ----------------------------------------------
 
+        let status;
+        let vcodigo_cidade;
+
+        if (cidade.toLowerCase() === "são paulo") {
+            status = "Especial SP";
+            vcodigo_cidade = 1001;
+        }
+        else if (cidade.toLowerCase() === "rio de janeiro") {
+            status = "Especial RJ";
+            vcodigo_cidade = 1002;
+        }
+        else {
+            status = "Especial";
+        }
+
+        /*
         let status;
 
 
@@ -591,7 +607,7 @@ app.post(
 
         }
 
-
+*/
         // ----------------------------------------------
         // SQL INSERT
         // ----------------------------------------------
@@ -605,8 +621,8 @@ app.post(
                 idade,
                 telefone,
                 cidade,
-                codigo_cidade,
-                status
+                status,
+                codigo_cidade
             )
             VALUES (?, ?, ?, ?, ?, ?)
 
@@ -619,9 +635,8 @@ app.post(
             idade,
             telefone || "",
             cidade.trim(),
-            codigo_cidade,
-            status
-
+            status,
+            vcodigo_cidade
         ];
 
 
@@ -639,11 +654,11 @@ app.post(
 
                 if (erro) {
 
-                    console.error("Erro ao cadastrar:",erro);
+                    console.error("Erro ao cadastrar:", erro);
 
                     return res.status(500).json({
 
-                        erro:"Erro ao cadastrar pessoa."
+                        erro: "Erro ao cadastrar pessoa."
 
                     });
 
@@ -652,11 +667,11 @@ app.post(
 
                 res.status(201).json({
 
-                    mensagem:"Pessoa cadastrada com sucesso!",
+                    mensagem: "Pessoa cadastrada com sucesso!",
 
-                    id:resultado.insertId,
+                    id: resultado.insertId,
 
-                    status:status
+                    status: status
 
                 });
 
@@ -679,15 +694,15 @@ app.post(
 // GET /api/pessoas?nome=Carlos
 //
 
-app.get("/api/pessoas",verificarAutenticacao,(req, res) => {
+app.get("/api/pessoas", verificarAutenticacao, (req, res) => {
 
-        const nomePesquisa = req.query.nome || "";
+    const nomePesquisa = req.query.nome || "";
 
-        // ----------------------------------------------
-        // SQL BASE
-        // ----------------------------------------------
+    // ----------------------------------------------
+    // SQL BASE
+    // ----------------------------------------------
 
-        let sql = `
+    let sql = `
 
             SELECT
                 pessoas.id,
@@ -706,67 +721,67 @@ app.get("/api/pessoas",verificarAutenticacao,(req, res) => {
         `;
 
 
-        let params = [];
+    let params = [];
 
 
-        // ----------------------------------------------
-        // PESQUISA POR NOME
-        // ----------------------------------------------
+    // ----------------------------------------------
+    // PESQUISA POR NOME
+    // ----------------------------------------------
 
-        if (
-            nomePesquisa.trim() !== ""
-        ) {
+    if (
+        nomePesquisa.trim() !== ""
+    ) {
 
-            sql += `WHERE pessoas.nome LIKE ?`;
+        sql += `WHERE pessoas.nome LIKE ?`;
 
-            params.push(
+        params.push(
 
-                `%${nomePesquisa}%`
-
-            );
-
-        }
-
-
-        // ----------------------------------------------
-        // ORDENAÇÃO
-        // ----------------------------------------------
-
-        sql += `ORDER BY pessoas.id`;
-
-
-        // ----------------------------------------------
-        // EXECUTA SELECT
-        // ----------------------------------------------
-
-        conexao.query(
-
-            sql,
-
-            params,
-
-            (erro, resultados) => {
-
-                if (erro) {
-
-                    console.error("Erro ao consultar:",erro);
-                    return res.status(500).json({
-
-                        erro:"Erro ao consultar pessoas."
-
-                    });
-
-                }
-
-                res.json(
-                    resultados
-                );
-
-            }
+            `%${nomePesquisa}%`
 
         );
 
     }
+
+
+    // ----------------------------------------------
+    // ORDENAÇÃO
+    // ----------------------------------------------
+
+    sql += `ORDER BY pessoas.id`;
+
+
+    // ----------------------------------------------
+    // EXECUTA SELECT
+    // ----------------------------------------------
+
+    conexao.query(
+
+        sql,
+
+        params,
+
+        (erro, resultados) => {
+
+            if (erro) {
+
+                console.error("Erro ao consultar:", erro);
+                return res.status(500).json({
+
+                    erro: "Erro ao consultar pessoas."
+
+                });
+
+            }
+
+            res.json(
+                resultados
+            );
+
+        }
+
+    );
+
+}
 
 );
 
@@ -820,11 +835,11 @@ app.get(
 
                 if (erro) {
 
-                    console.error("Erro ao consultar pessoa:",erro);
+                    console.error("Erro ao consultar pessoa:", erro);
 
                     return res.status(500).json({
 
-                        erro:"Erro ao consultar pessoa."
+                        erro: "Erro ao consultar pessoa."
 
                     });
 
@@ -837,7 +852,7 @@ app.get(
 
                     return res.status(404).json({
 
-                        erro:"Pessoa não encontrada."
+                        erro: "Pessoa não encontrada."
 
                     });
 
