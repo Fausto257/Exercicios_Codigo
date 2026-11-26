@@ -1,0 +1,25 @@
+Passo a passo
+=============
+
+Objetivo: fazer com que o usuário logado veja somente as Pessoas foram cadastrados por aquele usuário
+
+
+Passos:
+======
+
+
+1. Abra o Xampp e vá em Admin, depois em SQL 
+  - Rode o comando abaixo:
+
+ALTER TABLE pessoas
+ADD COLUMN usuario_id INT NULL;
+
+... e depois:
+
+ALTER TABLE pessoas
+ADD CONSTRAINT fk_pessoas_usuarios
+FOREIGN KEY (usuario_id)
+REFERENCES usuarios(id);
+
+
+
